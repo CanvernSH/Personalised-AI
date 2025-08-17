@@ -1,0 +1,15 @@
+.flex-box{
+  display: flex;
+  margin-top: 80px;
+  text-align: center;
+  justify-content: center;
+  column-gap: 20px;
+}
+
+.left-box{
+  width: 40%
+}
+
+.right-box{
+  width: 40%
+}
