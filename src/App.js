@@ -18,15 +18,25 @@ function App () {
   useEffect(() => {document.body.style.backgroundColor='black';}, []);
 
   const [responseText, setResponseText] = useState("Send a New Request!");
-  const [promptText, setPromptText] = useState();
+  const [promptText, setPromptText] = useState('');
+
+  const handleTextArea = (event) => {
+    setPromptText(event.target.value);
+    setResponseText('');
+  };
   
   const handleResponse = () => {
     setResponseText(getResponse(promptText));
   };
 
-  const handleTextArea = (event) => {
-    setPromptText(event.target.value);
-  };
+
+  const [lineNumber, setLineNumber] = useState([]);
+  const handleLineNumber = () => {
+    if (promptText.trim() != '' && responseText != '') {
+      setLineNumber([...lineNumber, promptText, responseText]);
+    }
+  }
+
 
   return (
     <div>
@@ -57,11 +67,21 @@ function App () {
         <h2 class='responsetext' style={{color: 'white'}}>Response: {responseText}</h2>
       </div>
 
+      <div>
+        <button onClick={handleLineNumber} style={{backgroundColor:'grey'}}>Add new prompt and response</button>
+        <button onClick={() => setLineNumber([])} style={{backgroundColor:'grey'}}>Clear data</button>
+
+        {/* Render each line using the lines state */}
+        {lineNumber.map((line, index) => (
+          // Use a unique key for each item when mapping
+          <p key={index} style={{color: 'white'}}> {index%2===0 ? ('Prompt: ') : ('Response: ')} {line} </p>
+        ))}
+      </div>
+      
+
     </div>
   )
 }
 
-function temp2 (event) {
-  console.log(event.target.value);
-}
+
 export default App;
