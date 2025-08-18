@@ -6,9 +6,9 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const geminiAPI = new GoogleGenerativeAI(process.env.REACT_APP_API_KEY);
 
-async function getResponse(prompttext) {
+async function getResponse(contexttext, prompttext) {
   const geminiModel = geminiAPI.getGenerativeModel({ model: "gemini-2.0-flash" });
-  const output = await geminiModel.generateContent(prompttext);
+  const output = await geminiModel.generateContent('Context: {' + contexttext + '}. Ensure this information is only used if specifically asked. Otherwise answer the prompt directly without addressing the context given. Prompt: ' + prompttext);
   const response1 = output.response.text();
   return response1 
 }
@@ -26,7 +26,7 @@ function App () {
   };
   
   const handleResponse = () => {
-    setResponseText(getResponse(promptText));
+    setResponseText(getResponse(contextText, promptText));
   };
 
 
@@ -37,6 +37,17 @@ function App () {
     }
   }
 
+  const [context, setContext] = useState(false);
+  const handleContext = () => {
+    setContext(!context);
+  }
+
+  const [contextNew, setContextNew] = useState('');
+
+  const [contextText, setContextText] = useState('The company is 20 years old. We are based in New York. We hired 20,000 staff last year.');
+  const handleContextText = () => {
+    setContextText(contextNew);
+  }
 
   return (
     <div>
@@ -54,8 +65,16 @@ function App () {
 
         <div style={{color: 'white'}} className='right-box'>
           Personalised information for company: 
+          <br></br>
+          <button style={{backgroundColor: 'grey'}} onClick={handleContext}>Edit context</button>
           <br></br><br></br>
-          The company is 20 years old. We are based in New York. We hired 20,000 staff last year.
+          {context && <div>
+            <div>
+          {context && <textarea style={{backgroundColor:'grey'}} onChange={(e) => {setContextNew(event.target.value)}}></textarea>} </div>
+          <div> {context && <button style={{backgroundColor: 'grey'}} onClick={handleContextText}>Update</button>} </div>
+          </div>}
+          {context && <br></br>}
+          {contextText}
         </div>
 
       </div>
@@ -64,7 +83,7 @@ function App () {
         <h2 style={{color: 'white'}}>Prompt: {promptText}</h2>
       </div>
       <div>
-        <h2 class='responsetext' style={{color: 'white'}}>Response: {responseText}</h2>
+        <h2 style={{color: 'white'}}>Response: {responseText}</h2>
       </div>
 
       <div>
